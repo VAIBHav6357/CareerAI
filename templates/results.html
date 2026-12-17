@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Resume report | CareerAI{% endblock %}
+{% block breadcrumb %}Resume report{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="small-kicker">ANALYSIS COMPLETE</div><h1>Your career insights</h1><p>{{ row.filename }} <span class="dot-separator">·</span> {{ row.created_at[:10] }}</p></div><div class="button-row"><a class="btn secondary" href="{{ url_for('analyze') }}">New analysis</a><a class="btn primary" href="{{ url_for('export_report',analysis_id=row.id) }}">Download PDF ↓</a></div></div>
+{% if row.is_demo %}
+<div class="alert">This sample report appears in History. Your personal scores and learning progress stay separate.</div>
+{% elif previous %}
+<div class="alert"><span>You have an earlier resume report.</span><a class="text-link" href="{{ url_for('compare',before=previous.id,after=row.id) }}">Compare revisions →</a></div>
+{% endif %}
+<div class="result-top">
+  <section class="panel score-panel"><h2>Resume completeness</h2><div class="score-ring" style="--value:{{ result.score }}"><div><strong>{{ result.score }}</strong><span>out of 100</span></div></div><p class="score-caption">{{ 'Strong coverage' if result.score>=80 else 'Room to improve' if result.score>=50 else 'Build the foundations' }}</p><p class="note">Heuristic readiness score, not an official ATS score.</p></section>
+  <section class="panel"><div class="section-top"><div><h2>What your resume covers</h2><p>Seven scoring criteria · Maximum 100 points</p></div></div>
+    {% for item in result.breakdown %}<div class="rubric-row"><span>{{ item.label }}</span><div class="meter"><i class="{{ 'weak' if item.points<item.maximum else '' }}" style="width:{{ (item.points/item.maximum*100)|round }}%"></i></div><b>{{ item.points }}/{{ item.maximum }}</b></div>{% endfor %}
+  </section>
+</div>
+<section class="panel section-space">
+  <div class="section-top"><div><h2>Detected skills</h2><p>{{ result.skills|length }} recognized skill terms</p></div><span class="pill">Dictionary match</span></div>
+  <div class="chips">{% for skill in result.skills %}<span class="chip">{{ skill }}</span>{% else %}<p class="muted">No supported technical skills detected. Consider adding genuine, relevant skills.</p>{% endfor %}</div>
+</section>
+<section class="panel section-space">
+  <div class="section-top"><div><h2>Resume improvement checklist</h2><p>Priorities from the scoring breakdown</p></div></div>
+  {% for item in result.breakdown %}{% if item.points < item.maximum %}<div class="suggestion-row"><span class="suggestion-mark">!</span><div><b>{{ item.label }}</b><p>{{ item.tip }}</p></div><span class="pill neutral">+{{ item.maximum-item.points }} potential pts</span></div>{% endif %}{% endfor %}
+  {% if result.score==100 %}<div class="success-note">All listed completeness checks are satisfied. Review accuracy, readability and relevance manually.</div>{% endif %}
+</section>
+<section class="panel section-space">
+  <div class="section-top"><div><h2>Your job matches</h2><p>70% required-skill coverage + 30% TF-IDF text similarity</p></div><span class="pill">8 curated roles</span></div>
+  <div class="jobs-grid">
+    {% for job in result.recommendations %}
+    <article class="job-card {{ 'chosen' if result.selected and job.title==result.selected.title else '' }}"><div class="job-head"><span class="muted">{{ job.category }}</span>{% if result.selected and job.title==result.selected.title %}<span class="pill">Target role</span>{% endif %}</div><h3>{{ job.title }}</h3><div class="job-score"><b>{{ job.match }}%</b><span>match</span></div><div class="meter"><i style="width:{{ job.match }}%"></i></div><div class="sub-metrics"><span>Skills <b>{{ job.coverage }}%</b></span><span>Similarity <b>{{ job.similarity }}%</b></span></div><details><summary>Review skills ({{ job.matched|length }}/{{ job.required|length }})</summary>
+<p>Detected</p><div class="chips">{% for skill in job.matched %}<span class="chip">{{ skill }}</span>{% else %}None{% endfor %}</div>
+<p>Missing</p><div class="chips">{% for skill in job.missing %}<span class="chip gap-chip">{{ skill }}</span>{% else %}No listed gaps{% endfor %}</div></details><a class="text-link" href="{{ url_for('roadmap',report=row.id,role=job.title) }}">View roadmap →</a></article>
+    {% endfor %}
+  </div><p class="note">Scores describe the included sample profiles, not live vacancies or a probability of being hired.</p>
+</section>
+{% if result.custom %}
+<section class="panel section-space"><div class="section-top"><div><h2>Custom job description comparison</h2><p>Dictionary-based requirement detection from the description you supplied</p></div><span class="large-score">{{ result.custom.match }}%</span></div><div class="meter wide"><i style="width:{{ result.custom.match }}%"></i></div><p class="muted">Text similarity: {{ result.custom.similarity }}% · {% if result.custom.coverage is none %}No known skill terms found; match uses text similarity only.{% else %}Skill coverage: {{ result.custom.coverage }}%{% endif %}</p><div class="two-col"><div><h3>Matched skills</h3><div class="chips">{% for skill in result.custom.matched %}<span class="chip">{{ skill }}</span>{% else %}<span class="muted">None detected</span>{% endfor %}</div></div><div><h3>Keyword gaps</h3><div class="chips">{% for skill in result.custom.missing %}<span class="chip gap-chip">{{ skill }}</span>{% else %}<span class="muted">No detected gaps</span>{% endfor %}</div></div></div><p class="note">Skill mentions may be preferred, optional, or unrelated; manually review all job requirements.</p>
+{% if result.custom.required %}<a class="btn primary section-space" href="{{ url_for('roadmap',report=row.id,role='Custom job description') }}">Plan for this job description →</a>{% endif %}</section>
+{% endif %}
+{% if result.selected %}<section class="panel section-space tint"><div class="section-top"><div><h2>Next up: {{ result.selected.title }}</h2><p>Based on your chosen target role.</p></div></div><div class="chips">{% for skill in result.selected.missing %}<span class="chip gap-chip">{{ skill }}</span>{% else %}<span>No dictionary skill gaps detected.</span>{% endfor %}</div><p><b>Portfolio idea:</b> {{ result.selected.project }}</p><div class="button-row"><a class="btn primary" href="{{ url_for('roadmap',report=row.id,role=result.selected.title) }}">Build a learning plan →</a><a class="btn secondary" href="{{ url_for('interview',role=result.selected.title) }}">Written practice</a><a class="btn secondary" href="{{ url_for('voice_room',role=result.selected.title) }}">Voice interview</a></div></section>
+{% else %}<section class="panel section-space"><h2>No clear match yet</h2><p>Choose a target role manually or add relevant experience before running another analysis.</p></section>{% endif %}
+{% endblock %}

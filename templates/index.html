@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Overview | CareerAI{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy"><h1>Get ready for your<br class="desktop-break"> next opportunity.</h1><p>Understand your resume, find roles that fit your skills, and practice for interviews with an explainable, personalized career workspace.</p><div class="button-row"><a class="btn primary" href="{{ url_for('analyze') }}">Analyze resume <span>→</span></a><a class="btn hero-secondary" href="{{ url_for('voice_room') }}">Voice interview</a></div></div>
+  <div class="hero-visual" aria-label="Career readiness illustration">
+    <div class="floating-card floating-score"><span class="little-label">YOUR READINESS</span><div class="mini-ring" style="--value:{{ latest.resume_score if latest else 0 }}"><span>{{ latest.resume_score if latest else '—' }}<small>/100</small></span></div><span class="hero-stat-label">{{ 'Latest resume score' if latest else 'Analyze to get your score' }}</span></div>
+    <div class="floating-card floating-skills"><span class="little-label">SKILL PROFILE</span><b>{{ skills|length }} <small>skills detected</small></b><div class="hero-skill-list">{% for skill in skills[:4] %}<span>{{ skill }}</span>{% else %}<span>Upload a resume</span><span>Discover role matches</span>{% endfor %}</div><span class="hero-stat-label">Build your career profile</span></div>
+  </div>
+</section>
+<section class="stat-grid" aria-label="Your career statistics">
+  <article class="stat"><div class="stat-top"><span>Resume score</span><span class="stat-icon mint">▤</span></div><strong>{{ latest.resume_score if latest else '—' }}{% if latest %}<small>/100</small>{% endif %}</strong><span class="muted">{{ 'Latest analysis' if latest else 'No analyses yet' }}</span></article>
+  <article class="stat"><div class="stat-top"><span>Detected skills</span><span class="stat-icon blue">✳</span></div><strong>{{ skills|length }}</strong><span class="muted">Recognized skill terms</span></article>
+  <article class="stat"><div class="stat-top"><span>Resume reviews</span><span class="stat-icon purple">◷</span></div><strong>{{ total }}</strong><span class="muted">Saved in your workspace</span></article>
+  <article class="stat"><div class="stat-top"><span>Interview practice</span><span class="stat-icon amber">◉</span></div><strong>{{ attempt_count }}</strong><span class="muted">{% if attempts %}Latest score: {{ attempts[0].score }}%{% else %}Start your first session{% endif %}</span></article>
+</section>
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="section-top"><div><h2>Resume progress</h2><p>Completeness indicators from your last 6 reviews</p></div><a href="{{ url_for('history') }}" class="text-link">History →</a></div>
+    {% if recent %}
+    <div class="chart" aria-label="Recent resume scores">
+      {% for row in recent|reverse %}
+        <a class="bar-item" href="{{ url_for('analysis_detail',analysis_id=row.id) }}" title="{{ row.filename }} – {{ row.resume_score }}/100"><span class="bar-number">{{ row.resume_score }}</span><span class="bar-track"><span class="bar-fill" style="height:{{ row.resume_score }}%"></span></span><span class="bar-caption">{{ row.created_at[5:10] }}</span></a>
+      {% endfor %}
+    </div>
+    <p class="note">{% if recent|length>=2 and recent[1].result_json %}<a class="text-link" href="{{ url_for('compare') }}">Compare resume revisions →</a>{% else %}Add a second personal review to compare revisions.{% endif %}</p>
+    {% else %}
+    <div class="empty-chart"><div class="empty-bars"><i></i><i></i><i></i><i></i><i></i></div><h3>Your progress starts here</h3><p>Upload a resume or try the built-in demo to see results.</p><a class="btn secondary" href="{{ url_for('analyze') }}">Get started</a></div>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <div class="section-top"><div><h2>Best-fit roles</h2><p>Based on your most recent resume</p></div></div>
+    {% if report and report.recommendations[0].match>0 %}
+      {% for job in report.recommendations[:3] if job.match>0 %}<div class="match-row"><div><b>{{ job.title }}</b><span>{{ job.match }}%</span></div><div class="meter"><i style="width:{{ job.match }}%"></i></div><small>{{ job.matched|length }} of {{ job.required|length }} listed skills detected</small></div>{% endfor %}
+      <a class="text-link" href="{{ url_for('analysis_detail',analysis_id=latest.id) }}">View full matching report →</a>
+    {% else %}
+    <div class="empty-list"><span class="illustration-icon">◎</span><h3>Discover your career matches</h3><p>Compare your skills with 8 curated job profiles.</p><a class="text-link" href="{{ url_for('analyze') }}">Analyze your resume →</a></div>
+    {% endif %}
+  </section>
+</div>
+<div class="section-top standalone"><div><h2>Your next steps</h2><p>Tools to help you prepare for placements.</p></div></div>
+<section class="feature-grid">
+  <a class="feature panel" href="{{ url_for('analyze') }}"><span class="stat-icon mint">▤</span><h3>Resume intelligence</h3><p>Get a transparent score, role matches, and improvement suggestions.</p><span class="text-link">Review resume →</span></a>
+  <a class="feature panel" href="{{ url_for('interview') }}"><span class="stat-icon purple">◉</span><h3>Interview preparation</h3><p>Practice technical questions and compare your answers with curated examples.</p><span class="text-link">Start practice →</span></a>
+  <a class="feature panel" href="{{ url_for('roadmap') }}"><span class="stat-icon blue">⇢</span><h3>Learning roadmap</h3><p>Turn missing skills into a four-week plan and track your progress.</p><span class="text-link">Build roadmap →</span></a>
+</section>
+{% endblock %}

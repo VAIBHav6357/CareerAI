@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Learning roadmap | CareerAI{% endblock %}
+{% block breadcrumb %}Learning roadmap{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Your learning roadmap</h1><p>Make a focused four-week plan for your target role and track each milestone.</p></div><a class="btn secondary" href="{{ url_for('analyze') }}">Analyze resume</a></div>
+<section class="panel"><div class="section-top"><div><h2>Target career</h2><p>{% if latest %}Based on <a class="text-link" href="{{ url_for('analysis_detail',analysis_id=latest.id) }}">{{ latest.filename }} · #{{ latest.id }}</a>{% if latest.is_demo %} · Demo progress stays separate{% endif %}{% else %}No resume analyzed yet — all role requirements are included.{% endif %}</p></div></div><form method="get"><input type="hidden" name="report" value="{{ report_id }}"><div class="select-row"><select aria-label="Target role" name="role">{% for role in plan_roles %}<option value="{{ role }}" {{ 'selected' if selected==role else '' }}>{{ role }}</option>{% endfor %}</select><button class="btn primary" type="submit">Update plan</button></div></form></section>
+<section class="panel section-space roadmap-summary"><div><h2>{{ selected }}</h2><p>{{ completed }} of {{ total }} milestones completed</p></div><div><strong>{{ progress }}%</strong><div class="meter"><i style="width:{{ progress }}%"></i></div></div></section>
+<div class="weeks" id="week-plan">
+{% for week in weeks %}<section class="panel week"><div class="week-header"><span class="week-number">{{ '%02d'|format(loop.index) }}</span><div><span class="small-kicker">WEEK {{ loop.index }}</span><h2>{{ week.title }}</h2></div></div>
+{% for task in week.tasks %}
+<div class="task {{ 'done' if task.key in done else '' }}"><form method="post" action="{{ url_for('roadmap_progress') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="role" value="{{ selected }}"><input type="hidden" name="report" value="{{ report_id }}"><input type="hidden" name="task" value="{{ task.key }}"><input type="hidden" name="completed" value="{{ '0' if task.key in done else '1' }}"><button class="task-check" type="submit" aria-label="{{ 'Mark incomplete' if task.key in done else 'Mark complete' }}: {{ task.title }}" title="{{ 'Mark incomplete' if task.key in done else 'Mark complete' }}">{{ '✓' if task.key in done else '' }}</button></form><div><h3>{{ task.title }}</h3><p>{{ task.topic }}</p><span class="task-practical"><b>Practice:</b> {{ task.practical }}</span></div></div>
+{% else %}<p class="muted">No additional skills assigned for this week. Use the time to review concepts and practice.</p>{% endfor %}</section>{% endfor %}
+</div><p class="note">This is a suggested schedule, not a guarantee of mastery. Adjust the pace to your existing knowledge and available time.</p>
+{% endblock %}

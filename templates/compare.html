@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Resume comparison | CareerAI{% endblock %}
+{% block breadcrumb %}Resume comparison{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Compare resumes</h1><p>See how your edits changed each score and which skills now appear.</p></div><a class="btn secondary" href="{{ url_for('history') }}">Back to history</a></div>
+<section class="panel">
+<form class="compare-form" method="get">
+  {% for key, name, selected in [('before','Earlier report',left),('after','Later report',right)] %}
+    <div><label for="{{ key }}">{{ name }}</label>
+      <select id="{{ key }}" name="{{ key }}">
+        {% for version in versions %}<option value="{{ version.id }}" {% if version.id==selected.id %}selected{% endif %}>#{{ version.id }} · {{ version.filename }} · {{ version.resume_score }}/100</option>{% endfor %}
+      </select>
+    </div>
+  {% endfor %}
+  <button type="submit" class="btn primary">Compare</button>
+</form>
+</section>
+<section class="panel section-space">
+  <div class="section-top"><div><h2>Resume completeness</h2><p>Reports are ordered by submission time. Both use the same seven criteria.</p></div></div>
+  <div class="compare-summary">
+    {% for row in [left,right] %}
+      <a href="{{ url_for('analysis_detail',analysis_id=row.id) }}">
+        <span class="small-kicker">{{ 'EARLIER' if loop.first else 'LATER' }} · #{{ row.id }}</span>
+        <div><strong>{{ row.resume_score }}</strong><small>/100</small></div>
+        <b>{{ row.filename }} ↗</b><small>{{ row.created_at[:16]|replace('T',' ') }} UTC</small>
+      </a>
+    {% endfor %}
+    <div class="score-shift"><span class="small-kicker">CHANGE</span>
+      <strong>{{ '%+d'|format(delta) if delta else '0' }}</strong><span>points</span>
+    </div>
+  </div>
+  <table class="changes"><thead><tr><th>Criterion</th><th>Earlier</th><th>Later</th><th>Change</th></tr></thead>
+  <tbody>{% for item in changes %}<tr>
+    <td>{{ item.label }}</td><td>{{ item.before }}/{{ item.maximum }}</td><td>{{ item.after }}/{{ item.maximum }}</td>
+    <td class="{{ 'gain' if item.delta>0 else 'loss' if item.delta<0 else 'muted' }}">{{ '%+d'|format(item.delta) if item.delta else '—' }}</td>
+  </tr>{% endfor %}</tbody></table>
+</section>
+<section class="panel section-space"><h2>Changes in detected skills</h2>
+  <div class="two-col">
+  {% for title,items in [('Newly detected',added),('No longer detected',removed)] %}
+    <div><h3>{{ title }}</h3><div class="chips">
+      {% for skill in items %}<span class="chip {{ 'gap-chip' if title=='No longer detected' else '' }}">{{ skill }}</span>{% else %}<span class="muted">None</span>{% endfor %}
+    </div></div>
+  {% endfor %}
+  </div>
+  <p class="note">Check whether revised wording affected detection. Only include skills you can demonstrate.</p>
+</section>
+{% endblock %}

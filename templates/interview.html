@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Mock interview | CareerAI{% endblock %}
+{% block breadcrumb %}Mock interview{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Mock interview</h1><p>Practice technical questions for your target role and get transparent concept-based feedback.</p></div><a class="btn secondary" href="{{ url_for('history') }}">Practice history</a></div>
+<section class="panel voice-entry"><div><h2>Practice a live voice interview</h2><p>Hear one question at a time, speak or type your answer, then practice a follow-up.</p></div>
+<a class="btn primary" href="{{ url_for('voice_room',role=selected) }}">Open voice room →</a></section>
+<div class="form-grid"><div class="stack">
+<section class="panel"><h2>Choose your role</h2><form method="get" action="{{ url_for('interview') }}"><div class="select-row"><select name="role" aria-label="Target role" required><option value="">Select target role</option>{% for role in role_list %}<option value="{{ role }}" {{ 'selected' if selected==role else '' }}>{{ role }}</option>{% endfor %}</select><button class="btn primary" type="submit">Load questions</button></div></form></section>
+{% if questions %}
+<section class="panel">
+  <div class="section-top"><div><h2>{{ selected }}</h2><p>Answer 5 questions in your own words.</p></div><span class="pill" id="answer-count">0 / 5 answered</span></div>
+  <form method="post" id="interview-form"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="action" value="evaluate"><input type="hidden" name="role" value="{{ selected }}">
+  {% for question in questions %}<div class="question"><label for="answer-{{ loop.index0 }}"><span class="question-number">{{ '%02d'|format(loop.index) }}</span>{{ question.q }}</label><textarea id="answer-{{ loop.index0 }}" name="answer_{{ loop.index0 }}" rows="4" maxlength="4000" placeholder="Explain the concept, then give a practical example..."></textarea></div>{% endfor %}
+  <button class="btn primary full" type="submit">Evaluate my answers →</button></form>
+</section>
+{% else %}
+<section class="panel empty-list"><span class="illustration-icon">◉</span><h3>Your practice session awaits</h3><p>Select a role above to load five curated interview questions.</p></section>
+{% endif %}
+</div><aside class="stack"><section class="panel"><span class="stat-icon purple">◉</span><h2>Practice smarter</h2><div class="benefit"><b>Explain</b><p>Define the concept clearly in your own words.</p></div><div class="benefit"><b>Apply</b><p>Give a concrete example or a real project use case.</p></div><div class="benefit"><b>Review</b><p>Compare missing concepts and curated sample answers after submitting.</p></div></section><section class="panel tint"><h3>How feedback works</h3><p>We detect expected concepts with a keyword rubric. The score doesn't judge factual accuracy, depth, communication, or confidence. Your raw answers aren't saved.</p></section></aside></div>
+{% endblock %}

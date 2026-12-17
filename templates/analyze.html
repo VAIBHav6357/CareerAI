@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Resume analyzer | CareerAI{% endblock %}
+{% block breadcrumb %}Resume analyzer{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Resume analyzer</h1><p>Find the skills your resume demonstrates and what to strengthen for your next role.</p></div><a class="btn secondary" href="{{ url_for('history') }}">View history</a></div>
+<div class="form-grid">
+  <section class="panel">
+    <form method="post" enctype="multipart/form-data" id="resume-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <h2>1. Add your resume</h2><p class="muted">Choose a PDF, paste your resume, or try synthetic sample data.</p>
+      <div class="source-options">
+        <label class="radio-choice"><input type="radio" name="source" value="pdf" checked> PDF upload</label>
+        <label class="radio-choice"><input type="radio" name="source" value="text"> Paste text</label>
+        <label class="radio-choice"><input type="radio" name="source" value="demo"> Try demo</label>
+      </div>
+      <div class="source-panel" data-source="pdf">
+        <label for="resume" class="dropzone" id="drop-zone"><span class="upload-icon">↑</span><strong>Choose your PDF resume</strong><span id="file-name">Click to browse or drag and drop</span><small>PDF · Maximum 5 MB · Up to 50 pages</small><input type="file" id="resume" name="resume" accept=".pdf,application/pdf"></label>
+      </div>
+      <div class="source-panel" data-source="text" hidden>
+        <label for="resume-text">Resume content</label><textarea name="resume_text" id="resume-text" maxlength="20000" rows="10" placeholder="Paste your skills, education, projects and work experience..."></textarea>
+      </div>
+      <div class="source-panel demo-panel" data-source="demo" hidden><strong>Try a sample developer resume</strong><p>A synthetic computer science student's resume will be used. No personal information needed.</p></div>
+      <hr>
+      <h2>2. Set your target</h2><p class="muted">Optional — choose a role or compare against a real job description.</p>
+      <label for="role">Target role</label><select name="role" id="role"><option value="">Auto-detect best fit</option>{% for role in role_list %}<option value="{{ role }}" {{ 'selected' if selected==role else '' }}>{{ role }}</option>{% endfor %}</select>
+      <label for="description" class="spaced-label">Custom job description <span class="optional">Optional</span></label><textarea id="description" name="description" rows="6" maxlength="10000" placeholder="Paste the responsibilities and skill requirements from a job posting..."></textarea>
+      <div class="privacy-note">Your PDF, pasted resume and job description are not stored. Only derived findings and the filename are retained for your browser history.</div>
+      <button type="submit" class="btn primary full" id="analyze-submit">Analyze resume <span>→</span></button>
+    </form>
+  </section>
+  <aside class="stack">
+    <section class="panel"><span class="stat-icon mint">✳</span><h2>What you'll get</h2><div class="benefit"><b>Completeness breakdown</b><p>Seven transparent criteria, with actionable suggestions.</p></div><div class="benefit"><b>Job match comparison</b><p>Skill coverage and text similarity for eight curated roles.</p></div><div class="benefit"><b>Targeted skill gaps</b><p>A personalized roadmap tied to your selected role.</p></div><div class="benefit"><b>Downloadable report</b><p>Save your insights as a PDF for later.</p></div></section>
+    <section class="panel tint"><h3>Before uploading</h3><p>Use a text-based PDF, not a scanned image. You can also paste text if extraction fails. The score is an academic readiness indicator, not an official ATS rating.</p></section>
+  </aside>
+</div>
+{% endblock %}

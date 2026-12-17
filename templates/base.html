@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}CareerAI | Career readiness workspace{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+  <script src="{{ url_for('static',filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">✳</span><span>Career<span class="brand-accent">AI</span><small>PLACEMENT WORKSPACE</small></span></a>
+      <nav aria-label="Main navigation" class="navigation">
+        {% set current=request.endpoint %}
+        <a href="{{ url_for('index') }}" class="{{ 'active' if current=='index' else '' }}"><span class="nav-icon">▦</span> Overview</a>
+        <a href="{{ url_for('analyze') }}" class="{{ 'active' if current in ['analyze','analysis_detail'] else '' }}"><span class="nav-icon">▤</span> Resume analyzer</a>
+        <a href="{{ url_for('interview') }}" class="{{ 'active' if current in ['interview','interview_detail'] else '' }}"><span class="nav-icon">◉</span> Mock interview</a>
+        <a href="{{ url_for('voice_room') }}"><span class="nav-icon">◍</span> Voice interview</a>
+        <a href="{{ url_for('roadmap') }}" class="{{ 'active' if current in ['roadmap','roadmap_progress'] else '' }}"><span class="nav-icon">⇢</span> Learning roadmap</a>
+        <a href="{{ url_for('history') }}" class="{{ 'active' if current in ['history','compare'] else '' }}"><span class="nav-icon">◷</span> History</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-model"><span class="live-dot"></span><div><strong>Private workspace</strong><small>Browser-specific history</small></div></div>
+        <p>Optional Gemini coaching sends submitted answers to Google. Keep personal details out of practice answers.</p>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left"><button type="button" class="icon-button menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button><span class="breadcrumb">Career workspace <span> / </span> {% block breadcrumb %}Overview{% endblock %}</span></div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme"><span id="theme-icon">☾</span><span id="theme-label">Dark mode</span></button>
+      </header>
+      <main class="main" id="main">
+        {% with messages=get_flashed_messages(with_categories=true) %}
+          {% for category,message in messages %}<div class="alert {{ category }}" role="status"><span>{{ message }}</span><button type="button" class="alert-close" aria-label="Dismiss message">×</button></div>{% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+        <footer>CareerAI <span>·</span> Academic career-readiness tool <span>·</span> Explainable ML, not a hiring decision system.</footer>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

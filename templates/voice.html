@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice interview | CareerAI</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/voice.css') }}">
+  <script src="{{ url_for('static',filename='js/voice.js') }}" defer></script>
+</head>
+<body data-csrf="{{ csrf }}" data-run="{{ new_session }}" data-turn="{{ url_for('voice_turn') }}" data-finish="{{ url_for('voice_finish') }}">
+<header><div class="identity"><a class="back" id="leave" href="{{ url_for('interview',role=selected) }}" aria-label="Exit to mock interview"><i class="icon-arrow-left"></i></a><span class="mark"><i class="icon-audio-lines"></i></span><b>Career<span>AI</span></b><span class="trail">Voice interview</span></div>
+  <div class="meta"><span id="state">Setup</span><span id="clock"><i class="icon-timer"></i><time>00:00</time></span></div>
+</header>
+<main>
+  <div class="setup" id="setup">
+    <label>Interview role<select id="role">{% for item in role_list %}<option {{ 'selected' if item==selected else '' }}>{{ item }}</option>{% endfor %}</select></label>
+    <label>Difficulty<select id="level">{% for item in levels %}<option>{{ item }}</option>{% endfor %}</select></label>
+    <label>Spoken English<select id="accent"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option></select></label>
+    <button class="primary" id="start"><i class="icon-play"></i>Start interview</button>
+  </div>
+  {% if cloud %}<label id="consent"><input type="checkbox" id="cloud">Enable Gemini coaching. Submitted answers go to Google for feedback and follow-up questions. Avoid personal details.</label>{% endif %}
+  <section class="question">
+    <div class="upper"><div><span id="kind">Technical round</span><span id="which">5 questions</span></div><div id="track" aria-hidden="true">{% for i in range(5) %}<i></i>{% endfor %}</div></div>
+    <div class="ask"><h1 id="prompt" aria-live="polite">Ready for your practice interview?</h1><button id="repeat" hidden><i class="icon-rotate-ccw"></i>Replay</button></div>
+  </section>
+  <div class="panes">
+    <section class="participant" aria-label="Your camera preview">
+      <video id="preview" playsinline autoplay muted hidden></video>
+      <div id="placeholder"><span><i class="icon-user-round"></i></span><p id="cameraStatus">Camera off</p></div>
+      <div class="name"><i id="selfMic" class="icon-mic-off"></i>You</div>
+      <span class="corner" id="previewLabel">Private preview</span>
+    </section>
+    <section id="bot" class="participant interviewer" aria-label="Interviewer">
+      <div class="name"><i class="icon-audio-lines"></i>Mira<span id="engine">Guided</span></div>
+      <div class="aura" aria-hidden="true">
+        <div class="orbit"></div><div class="orbit inner"></div>
+        <div class="robot"><div class="ear"></div><div class="shell"><div class="visor"><i></i><i></i><b></b></div></div><div class="neck"></div></div>
+      </div>
+      <div id="botState"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="talk">Ready when you are</span></div>
+    </section>
+  </div>
+  <section class="controls" aria-label="Interview controls">
+    <div class="devices">
+      <button id="camera" aria-pressed="false"><i class="icon-video-off"></i><span>Camera off</span></button>
+      <button id="mic" aria-pressed="false" disabled><i class="icon-mic-off"></i><span>Speak</span></button>
+      <button id="sound" aria-pressed="true"><i class="icon-volume-2"></i><span>Voice on</span></button>
+      <button id="pause" hidden><i class="icon-pause"></i><span>Pause</span></button>
+    </div>
+    <button class="end" id="end" hidden><i class="icon-phone-off"></i>End &amp; review</button>
+  </section>
+  <p id="notice" role="status">Start the interview, then choose Speak or type your answer. You can edit the transcript before sending.</p>
+  <section class="response" id="response" hidden>
+    <div class="upper"><label for="answer">Your answer</label><span id="count">0 / 4000</span></div>
+    <textarea id="answer" maxlength="4000" rows="3" placeholder="Your speech appears here. You can also type your answer."></textarea>
+    <div class="reply"><span id="progress"></span><button id="skip">Skip follow-up <i class="icon-skip-forward"></i></button><button class="primary" id="send">Submit answer <i class="icon-arrow-right"></i></button></div>
+  </section>
+  <section id="review" class="response" hidden><div class="upper"><strong id="reviewTitle">Answer review</strong><button id="read" aria-label="Read feedback aloud"><i class="icon-volume-2"></i>Read aloud</button></div><p id="feedback"></p><button class="primary" id="next">Next question</button></section>
+  <details id="transcript" hidden><summary>Session transcript</summary><div id="log"></div></details>
+  <footer>Camera preview stays on your device. Your browser may send speech to its recognition service. CareerAI saves results and feedback. Raw audio, video and answer text are excluded from its database. The transcript clears when you leave.</footer>
+  <noscript>Enable JavaScript or use the <a href="{{ url_for('interview') }}">written interview</a>.</noscript>
+</main>
+<dialog id="confirm"><h2>Finish the session?</h2><p id="confirmText"></p><div class="dialog-actions"><button id="stay">Go back</button><button class="primary" id="finish">Finish</button></div></dialog>
+</body></html>

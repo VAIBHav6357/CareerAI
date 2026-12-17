@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Interview results | CareerAI{% endblock %}
+{% block breadcrumb %}Interview feedback{% endblock %}
+{% block content %}
+{% set spoken=evaluation.mode=='voice' %}
+{% set retry=url_for('voice_room' if spoken else 'interview',role=row.role) %}
+<div class="page-heading"><div><h1>Interview feedback</h1><p>{{ row.role }} · {{ row.created_at[:10] }}{% if spoken %} · Voice practice · {{ evaluation.level }} · {{ '%02d:%02d'|format(evaluation.duration//60,evaluation.duration%60) }}{% endif %}</p></div>
+<div class="button-row"><a class="btn secondary" href="{{ url_for('interview_pdf',attempt_id=row.id) }}">Download review PDF ↓</a><a class="btn primary" href="{{ retry }}">Practice again →</a></div></div>
+<div class="result-top"><section class="panel score-panel"><h2>Concept coverage</h2><div class="score-ring" style="--value:{{ evaluation.score }}"><div><strong>{{ evaluation.score }}%</strong><span>rubric coverage</span></div></div><p class="note">This measures detected terms. Check accuracy separately.{% if spoken %} Only submitted questions contribute to this score.{% endif %}</p></section><section class="panel"><h2>Question-by-question results</h2><p class="muted">{{ evaluation.answered }} of 5 questions answered</p>
+{% for item in evaluation.results %}<div class="rubric-row"><span>Question {{ item.position or loop.index }}</span><div class="meter"><i style="width:{{ item.score }}%"></i></div><b>{{ item.score }}%</b></div>{% endfor %}
+</section></div>
+{% for item in evaluation.results %}
+<section class="panel section-space"><div class="section-top"><div><span class="small-kicker">QUESTION {{ item.position or loop.index }}</span><h2>{{ item.question }}</h2></div><span class="pill">{{ item.score }}%</span></div><div class="two-col"><div><h3>Detected concepts</h3><div class="chips">{% for word in item.hits %}<span class="chip">{{ word }}</span>{% else %}<span class="muted">None detected</span>{% endfor %}</div></div><div><h3>Missing rubric terms</h3><div class="chips">{% for word in item.missing %}<span class="chip gap-chip">{{ word }}</span>{% else %}<span class="muted">All covered</span>{% endfor %}</div></div></div>{% if item.expanded %}
+<h3 class="section-space">First answer · {{ item.initial_score }}% coverage</h3><p>{{ item.initial_engine }} · {{ item.initial_feedback }}</p>
+<h3 class="section-space">Follow-up</h3><p>{{ item.followup }}</p>
+{% endif %}
+{% if spoken %}<h3 class="section-space">{{ item.engine }} feedback{% if item.expanded %} on your follow-up{% endif %}</h3>{% endif %}
+<p>{{ item.feedback }}</p><details><summary>Review sample answer</summary><p>{{ item.model_answer }}</p></details></section>
+{% endfor %}<div class="button-row section-space"><a class="btn primary" href="{{ retry }}">Practice again</a><a class="btn secondary" href="{{ url_for('roadmap',role=row.role) }}">Explore roadmap</a></div>
+{% endblock %}
