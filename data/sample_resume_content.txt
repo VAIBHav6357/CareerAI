@@ -1,0 +1,19 @@
+Aarav Sharma — Synthetic sample resume
+Portfolio: github.com/example-student
+
+EDUCATION
+B.Tech Computer Science, Example University (2027)
+
+PROJECTS
+Placement Tracker | React, JavaScript, HTML, CSS
+Built a responsive dashboard with search and filter features. Created a REST API using Node.js, Express and MongoDB.
+Added 12 automated tests for common user flows.
+
+Server Health Monitor | Python, Flask, SQL, Docker
+Created a health-check service and recorded server metrics in SQLite. Used Git for version control and documented API endpoints.
+
+EXPERIENCE
+College hackathon — collaborated on a three-person team and presented a working prototype.
+
+TECHNICAL SKILLS
+Python, JavaScript, React, Node.js, Express, HTML, CSS, SQL, MongoDB, Flask, Docker, Git, REST API, testing, data structures, algorithms.
